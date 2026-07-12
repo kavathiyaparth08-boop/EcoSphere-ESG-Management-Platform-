@@ -1,0 +1,48 @@
+{% extends 'esg/base.html' %}
+{% block title %}{{ title }} - EcoSphere{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-box"></i> {{ title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">{{ form.name.label_tag }}{{ form.name }}</div>
+                        <div class="col-md-6 mb-3">{{ form.carbon_footprint.label_tag }}{{ form.carbon_footprint }}</div>
+                    </div>
+                    <div class="mb-3">{{ form.description.label_tag }}{{ form.description }}</div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">{{ form.sustainability_rating.label_tag }}{{ form.sustainability_rating }}</div>
+                        <div class="col-md-6 mb-3">{{ form.status.label_tag }}{{ form.status }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3 form-check">
+                            {{ form.recyclable }}
+                            {{ form.recyclable.label_tag }}
+                        </div>
+                        <div class="col-md-4 mb-3 form-check">
+                            {{ form.organic }}
+                            {{ form.organic.label_tag }}
+                        </div>
+                        <div class="col-md-4 mb-3 form-check">
+                            {{ form.fair_trade }}
+                            {{ form.fair_trade.label_tag }}
+                        </div>
+                    </div>
+                    <div class="mb-3">{{ form.supplier_info.label_tag }}{{ form.supplier_info }}</div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check"></i> Save</button>
+                        <a href="{% url 'esg:product_profiles' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

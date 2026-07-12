@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
+from decimal import Decimal
 import json
 
 
@@ -502,6 +503,7 @@ class ComplianceIssue(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
     resolution_notes = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
+    overdue_notified = models.BooleanField(default=False, help_text="True once an overdue notification has been sent to the owner")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -518,6 +520,10 @@ class ComplianceIssue(models.Model):
     def save(self, *args, **kwargs):
         if self.status in ['resolved', 'closed'] and not self.resolved_at:
             self.resolved_at = timezone.now()
+        # Reset the overdue flag if the issue is no longer open/overdue,
+        # so a re-opened issue can be flagged again in the future.
+        if self.status not in ['open', 'in_progress']:
+            self.overdue_notified = False
         super().save(*args, **kwargs)
 
 
@@ -537,10 +543,21 @@ class DepartmentScore(models.Model):
 
     def calculate_total(self):
         # Default weights: Environmental 40%, Social 30%, Governance 30%
+        # Prefer the org-wide ESGConfiguration (editable from Settings -> ESG
+        # Configuration) so that changing the weights there actually has an
+        # effect. Fall back to settings.ESG_CONFIG, then hard defaults.
         from django.conf import settings
-        env_weight = getattr(settings, 'ESG_CONFIG', {}).get('ENV_WEIGHT', 0.40)
-        social_weight = getattr(settings, 'ESG_CONFIG', {}).get('SOCIAL_WEIGHT', 0.30)
-        gov_weight = getattr(settings, 'ESG_CONFIG', {}).get('GOV_WEIGHT', 0.30)
+
+        config = ESGConfiguration.objects.first()
+        if config:
+            env_weight = Decimal(str(config.env_weight))
+            social_weight = Decimal(str(config.social_weight))
+            gov_weight = Decimal(str(config.gov_weight))
+        else:
+            defaults = getattr(settings, 'ESG_CONFIG', {})
+            env_weight = Decimal(str(defaults.get('ENV_WEIGHT', 0.40)))
+            social_weight = Decimal(str(defaults.get('SOCIAL_WEIGHT', 0.30)))
+            gov_weight = Decimal(str(defaults.get('GOV_WEIGHT', 0.30)))
 
         self.total_score = (
             self.environmental_score * env_weight +
@@ -548,6 +565,68 @@ class DepartmentScore(models.Model):
             self.governance_score * gov_weight
         )
         self.save()
+
+    # ------------------------------------------------------------------
+    # Score engine
+    #
+    # The E/S/G component scores are recomputed from live operational data
+    # so that the dashboards and reports reflect real activity instead of
+    # always showing 0. The exact formulas are a reasonable, documented
+    # interpretation of the brief (no formula was specified there):
+    #
+    #   Environmental = average progress % of the department's
+    #                   Environmental Goals (0 if it has none yet).
+    #   Social        = % of the department's headcount that has at least
+    #                   one *approved* CSR participation, capped at 100.
+    #   Governance    = 100, minus a penalty for each open/in-progress
+    #                   Compliance Issue (bigger penalty for higher
+    #                   severity, doubled if the issue is overdue).
+    # ------------------------------------------------------------------
+    SEVERITY_PENALTY = {'low': 5, 'medium': 10, 'high': 20, 'critical': 35}
+
+    @classmethod
+    def recalculate_for_department(cls, department):
+        score, _ = cls.objects.get_or_create(department=department)
+
+        # Environmental: average goal progress
+        goals = department.environmental_goals.exclude(status='cancelled')
+        if goals.exists():
+            env_score = sum(g.progress_percentage for g in goals) / goals.count()
+        else:
+            env_score = 0
+        score.environmental_score = round(Decimal(str(env_score)), 2)
+
+        # Social: employee engagement rate on approved CSR participation
+        headcount = department.employee_count or 0
+        if headcount > 0:
+            engaged = EmployeeParticipation.objects.filter(
+                activity__department=department,
+                approval_status='approved'
+            ).values('employee').distinct().count()
+            social_score = min(100, (engaged / headcount) * 100)
+        else:
+            social_score = 0
+        score.social_score = round(Decimal(str(social_score)), 2)
+
+        # Governance: start at 100, deduct for unresolved compliance issues
+        gov_score = 100
+        today = timezone.now().date()
+        open_issues = department.compliance_issues.filter(status__in=['open', 'in_progress'])
+        for issue in open_issues:
+            penalty = cls.SEVERITY_PENALTY.get(issue.severity, 10)
+            if issue.due_date < today:
+                penalty *= 2
+            gov_score -= penalty
+        gov_score = max(0, gov_score)
+        score.governance_score = round(Decimal(str(gov_score)), 2)
+
+        score.calculate_total()
+        return score
+
+    @classmethod
+    def recalculate_all(cls):
+        for department in Department.objects.all():
+            cls.recalculate_for_department(department)
 
 
 class EmployeeProfile(models.Model):

@@ -49,6 +49,24 @@ class EmissionFactorForm(forms.ModelForm):
         }
 
 
+class ProductESGProfileForm(forms.ModelForm):
+    class Meta:
+        model = ProductESGProfile
+        fields = ['name', 'description', 'carbon_footprint', 'sustainability_rating',
+                  'recyclable', 'organic', 'fair_trade', 'supplier_info', 'status']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'carbon_footprint': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.0001'}),
+            'sustainability_rating': forms.Select(attrs={'class': 'form-select'}),
+            'recyclable': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'organic': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'fair_trade': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'supplier_info': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'status': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+
 class EnvironmentalGoalForm(forms.ModelForm):
     class Meta:
         model = EnvironmentalGoal

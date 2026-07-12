@@ -4,8 +4,11 @@
 
 {% block content %}
 <div class="card">
-    <div class="card-header">
+    <div class="card-header d-flex justify-content-between align-items-center">
         <h5><i class="bi bi-box"></i> Product ESG Profiles</h5>
+        <a href="{% url 'esg:add_product_profile' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus"></i> Add Product
+        </a>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -19,6 +22,7 @@
                         <th>Organic</th>
                         <th>Fair Trade</th>
                         <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -31,9 +35,13 @@
                         <td>{% if profile.organic %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
                         <td>{% if profile.fair_trade %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
                         <td><span class="badge bg-{% if profile.status == 'active' %}success{% else %}secondary{% endif %}">{{ profile.get_status_display }}</span></td>
+                        <td>
+                            <a href="{% url 'esg:edit_product_profile' profile.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'esg:delete_product_profile' profile.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')"><i class="bi bi-trash"></i></a>
+                        </td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="7" class="text-center text-muted py-4">No product profiles found</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4">No product profiles found</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

@@ -47,6 +47,12 @@
                         <span>Emission Factors</span>
                     </a>
                 </li>
+                <li class="nav-subitem {% if 'product-profiles' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:product_profiles' %}">
+                        <i class="bi bi-box"></i>
+                        <span>Product ESG Profiles</span>
+                    </a>
+                </li>
                 <li class="nav-subitem {% if 'carbon-transactions' in request.path %}active{% endif %}">
                     <a href="{% url 'esg:carbon_transactions' %}">
                         <i class="bi bi-cloud"></i>
@@ -79,6 +85,12 @@
                         <span>Participations</span>
                     </a>
                 </li>
+                <li class="nav-subitem {% if 'diversity' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:diversity_dashboard' %}">
+                        <i class="bi bi-pie-chart"></i>
+                        <span>Diversity Dashboard</span>
+                    </a>
+                </li>
 
                 <li class="nav-section">Governance</li>
                 <li class="nav-item {% if 'governance' in request.path %}active{% endif %}">
@@ -91,6 +103,12 @@
                     <a href="{% url 'esg:policies' %}">
                         <i class="bi bi-file-text"></i>
                         <span>Policies</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'policy-acknowledgements' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:policy_acknowledgements' %}">
+                        <i class="bi bi-file-check"></i>
+                        <span>Policy Acknowledgements</span>
                     </a>
                 </li>
                 <li class="nav-subitem {% if 'audits' in request.path %}active{% endif %}">
@@ -119,6 +137,12 @@
                         <span>Challenges</span>
                     </a>
                 </li>
+                <li class="nav-subitem {% if 'challenge-participations' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:challenge_participations' %}">
+                        <i class="bi bi-people"></i>
+                        <span>Challenge Participation</span>
+                    </a>
+                </li>
                 <li class="nav-subitem {% if 'badges' in request.path %}active{% endif %}">
                     <a href="{% url 'esg:badges' %}">
                         <i class="bi bi-award"></i>
@@ -139,18 +163,72 @@
                 </li>
 
                 <li class="nav-section">Reports</li>
-                <li class="nav-item {% if 'reports' in request.path %}active{% endif %}">
+                <li class="nav-item {% if request.path == '/reports/' %}active{% endif %}">
                     <a href="{% url 'esg:reports' %}">
                         <i class="bi bi-graph-up"></i>
                         <span>Reports</span>
                     </a>
                 </li>
+                <li class="nav-subitem {% if 'reports/environmental' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:environmental_report' %}">
+                        <i class="bi bi-file-earmark-bar-graph"></i>
+                        <span>Environmental Report</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'reports/social' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:social_report' %}">
+                        <i class="bi bi-file-earmark-person"></i>
+                        <span>Social Report</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'reports/governance' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:governance_report' %}">
+                        <i class="bi bi-file-earmark-lock"></i>
+                        <span>Governance Report</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'reports/esg-summary' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:esg_summary_report' %}">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>ESG Summary</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'reports/custom' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:custom_report' %}">
+                        <i class="bi bi-tools"></i>
+                        <span>Custom Report Builder</span>
+                    </a>
+                </li>
 
                 <li class="nav-section">Settings</li>
-                <li class="nav-item {% if 'settings' in request.path %}active{% endif %}">
+                <li class="nav-item {% if request.path == '/settings/' %}active{% endif %}">
                     <a href="{% url 'esg:settings' %}">
                         <i class="bi bi-gear"></i>
                         <span>Settings</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'settings/departments' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:departments' %}">
+                        <i class="bi bi-building"></i>
+                        <span>Departments</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'settings/categories' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:categories' %}">
+                        <i class="bi bi-tags"></i>
+                        <span>Categories</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'settings/esg-config' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:esg_configuration' %}">
+                        <i class="bi bi-sliders"></i>
+                        <span>ESG Configuration</span>
+                    </a>
+                </li>
+                <li class="nav-subitem {% if 'settings/notifications' in request.path %}active{% endif %}">
+                    <a href="{% url 'esg:notification_settings' %}">
+                        <i class="bi bi-bell"></i>
+                        <span>Notification Settings</span>
                     </a>
                 </li>
             </ul>

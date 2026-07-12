@@ -1,0 +1,74 @@
+{% extends 'esg/base.html' %}
+{% block title %}Policy Acknowledgements - EcoSphere{% endblock %}
+{% block page_title %}Policy Acknowledgements{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Policy</label>
+                <select name="policy" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Policies</option>
+                    {% for p in policies %}
+                    <option value="{{ p.pk }}" {% if selected_policy == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    <option value="acknowledged" {% if selected_status == 'acknowledged' %}selected{% endif %}>Acknowledged</option>
+                    <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'esg:policy_acknowledgements' %}" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-file-check"></i> Policy Acknowledgements</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Employee</th>
+                        <th>Policy</th>
+                        <th>Category</th>
+                        <th>Version</th>
+                        <th>Status</th>
+                        <th>Acknowledged On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ack in acknowledgements %}
+                    <tr>
+                        <td><strong>{{ ack.employee.get_full_name|default:ack.employee.username }}</strong></td>
+                        <td>{{ ack.policy.title }}</td>
+                        <td><span class="badge bg-info">{{ ack.policy.get_category_display }}</span></td>
+                        <td>{{ ack.policy.version }}</td>
+                        <td>
+                            {% if ack.acknowledged %}
+                            <span class="badge bg-success"><i class="bi bi-check"></i> Acknowledged</span>
+                            {% else %}
+                            <span class="badge bg-warning"><i class="bi bi-clock"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ack.acknowledged_at|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No policy acknowledgement records found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

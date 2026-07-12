@@ -17,7 +17,7 @@ from .models import (
     ESGConfiguration, Notification
 )
 from .forms import (
-    DepartmentForm, CategoryForm, EmissionFactorForm, EnvironmentalGoalForm,
+    DepartmentForm, CategoryForm, EmissionFactorForm, ProductESGProfileForm, EnvironmentalGoalForm,
     CSRActivityForm, EmployeeParticipationForm, ParticipationApprovalForm,
     ChallengeForm, ChallengeParticipationForm, ESGPolicyForm, AuditForm,
     ComplianceIssueForm, CarbonTransactionForm, RewardForm, BadgeForm,
@@ -336,6 +336,42 @@ def product_profiles(request):
     return render(request, 'esg/environmental/product_profiles.html', {'profiles': profiles})
 
 
+@login_required
+def add_product_profile(request):
+    if request.method == 'POST':
+        form = ProductESGProfileForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Product ESG profile added successfully!')
+            return redirect('esg:product_profiles')
+    else:
+        form = ProductESGProfileForm()
+    return render(request, 'esg/environmental/product_profile_form.html', {'form': form, 'title': 'Add Product ESG Profile'})
+
+
+@login_required
+def edit_product_profile(request, pk):
+    profile = get_object_or_404(ProductESGProfile, pk=pk)
+    if request.method == 'POST':
+        form = ProductESGProfileForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Product ESG profile updated successfully!')
+            return redirect('esg:product_profiles')
+    else:
+        form = ProductESGProfileForm(instance=profile)
+    return render(request, 'esg/environmental/product_profile_form.html', {'form': form, 'title': 'Edit Product ESG Profile'})
+
+
+@login_required
+def delete_product_profile(request, pk):
+    profile = get_object_or_404(ProductESGProfile, pk=pk)
+    if request.method == 'POST':
+        profile.delete()
+        messages.success(request, 'Product ESG profile deleted successfully!')
+    return redirect('esg:product_profiles')
+
+
 # ==================== SOCIAL VIEWS ====================
 
 @login_required
@@ -437,6 +473,12 @@ def employee_participations(request):
 def approve_participation(request, pk):
     participation = get_object_or_404(EmployeeParticipation, pk=pk)
     if request.method == 'POST':
+        config = ESGConfiguration.objects.first()
+        evidence_required = participation.activity.evidence_required or (config and config.require_evidence_csr)
+        if evidence_required and not participation.proof_file:
+            messages.error(request, 'This participation cannot be approved without an attached proof file.')
+            return redirect('esg:employee_participations')
+
         participation.approval_status = 'approved'
         participation.approved_by = request.user
         participation.approved_at = timezone.now()
@@ -509,8 +551,32 @@ def diversity_dashboard(request):
 
 # ==================== GOVERNANCE VIEWS ====================
 
+def _flag_overdue_compliance_issues():
+    """Notify owners of open/in-progress issues that just went overdue.
+    overdue_notified keeps this idempotent, so it's cheap to call from a
+    view on every page load (there's no cron job in this deployment)."""
+    today = timezone.now().date()
+    overdue = ComplianceIssue.objects.filter(
+        status__in=['open', 'in_progress'], due_date__lt=today, overdue_notified=False
+    ).select_related('owner', 'department')
+    for issue in overdue:
+        Notification.objects.create(
+            recipient=issue.owner,
+            title='Compliance Issue Overdue',
+            message=(
+                f'"{issue.title}" ({issue.get_severity_display()}) in '
+                f'{issue.department.name} was due on {issue.due_date} and is still {issue.get_status_display()}.'
+            ),
+            notification_type='compliance'
+        )
+        issue.overdue_notified = True
+        issue.save(update_fields=['overdue_notified'])
+
+
 @login_required
 def governance_dashboard(request):
+    _flag_overdue_compliance_issues()
+
     # Stats
     total_policies = ESGPolicy.objects.filter(status='active').count()
     total_audits = Audit.objects.count()
@@ -600,6 +666,28 @@ def acknowledge_policy(request, pk):
 
     messages.success(request, f'You have acknowledged "{policy.title}".')
     return redirect('esg:policies')
+
+
+@login_required
+def policy_acknowledgements(request):
+    acknowledgements = PolicyAcknowledgement.objects.select_related('employee', 'policy').all()
+
+    policy_id = request.GET.get('policy')
+    status = request.GET.get('status')
+    if policy_id:
+        acknowledgements = acknowledgements.filter(policy_id=policy_id)
+    if status == 'acknowledged':
+        acknowledgements = acknowledgements.filter(acknowledged=True)
+    elif status == 'pending':
+        acknowledgements = acknowledgements.filter(acknowledged=False)
+
+    context = {
+        'acknowledgements': acknowledgements,
+        'policies': ESGPolicy.objects.all(),
+        'selected_policy': policy_id,
+        'selected_status': status,
+    }
+    return render(request, 'esg/governance/policy_acknowledgements.html', context)
 
 
 @login_required
@@ -849,6 +937,10 @@ def challenge_participations(request):
 def approve_challenge_participation(request, pk):
     participation = get_object_or_404(ChallengeParticipation, pk=pk)
     if request.method == 'POST':
+        if participation.challenge.evidence_required and not participation.proof_file:
+            messages.error(request, 'This submission cannot be approved without an attached proof file.')
+            return redirect('esg:challenge_participations')
+
         participation.status = 'approved'
         participation.approved_by = request.user
         participation.approved_at = timezone.now()
@@ -884,13 +976,14 @@ def check_badge_unlocks(user):
 
     for badge in badges:
         if badge.check_unlock(profile):
-            EmployeeBadge.objects.get_or_create(employee=user, badge=badge)
-            Notification.objects.create(
-                recipient=user,
-                title='New Badge Unlocked!',
-                message=f'Congratulations! You have earned the "{badge.name}" badge!',
-                notification_type='badge_unlock'
-            )
+            _, created = EmployeeBadge.objects.get_or_create(employee=user, badge=badge)
+            if created:
+                Notification.objects.create(
+                    recipient=user,
+                    title='New Badge Unlocked!',
+                    message=f'Congratulations! You have earned the "{badge.name}" badge!',
+                    notification_type='badge_unlock'
+                )
 
 
 @login_required
@@ -958,13 +1051,31 @@ def redeem_reward(request, pk):
         return redirect('esg:rewards')
 
     if request.method == 'POST':
-        redemption = RewardRedemption.objects.create(
-            employee=request.user,
-            reward=reward,
-            points_used=reward.points_required,
-            status='pending'
-        )
-        messages.success(request, f'Reward "{reward.name}" redemption requested!')
+        with transaction.atomic():
+            # Re-check under the transaction to avoid a race between two
+            # simultaneous redemptions of the last unit of stock/points.
+            reward_locked = Reward.objects.select_for_update().get(pk=reward.pk)
+            profile_locked = EmployeeProfile.objects.select_for_update().get(pk=profile.pk)
+
+            if not reward_locked.is_available:
+                messages.error(request, 'This reward is not available.')
+                return redirect('esg:rewards')
+            if profile_locked.total_points < reward_locked.points_required:
+                messages.error(request, 'You do not have enough points to redeem this reward.')
+                return redirect('esg:rewards')
+
+            # Redemption is immediate (no separate manager-approval step),
+            # so create it as 'approved' - the model's save() then deducts
+            # points from the employee and decrements reward stock.
+            RewardRedemption.objects.create(
+                employee=request.user,
+                reward=reward_locked,
+                points_used=reward_locked.points_required,
+                status='approved',
+                approved_by=request.user,
+            )
+
+        messages.success(request, f'Reward "{reward.name}" redeemed successfully!')
         return redirect('esg:rewards')
 
     return render(request, 'esg/gamification/redeem_reward.html', {

@@ -26,6 +26,9 @@ urlpatterns = [
     path('environmental/goals/<int:pk>/edit/', views.edit_environmental_goal, name='edit_environmental_goal'),
     path('environmental/goals/<int:pk>/delete/', views.delete_environmental_goal, name='delete_environmental_goal'),
     path('environmental/product-profiles/', views.product_profiles, name='product_profiles'),
+    path('environmental/product-profiles/add/', views.add_product_profile, name='add_product_profile'),
+    path('environmental/product-profiles/<int:pk>/edit/', views.edit_product_profile, name='edit_product_profile'),
+    path('environmental/product-profiles/<int:pk>/delete/', views.delete_product_profile, name='delete_product_profile'),
 
     # Social Module
     path('social/', views.social_dashboard, name='social'),
@@ -46,6 +49,7 @@ urlpatterns = [
     path('governance/policies/<int:pk>/edit/', views.edit_policy, name='edit_policy'),
     path('governance/policies/<int:pk>/delete/', views.delete_policy, name='delete_policy'),
     path('governance/policies/<int:pk>/acknowledge/', views.acknowledge_policy, name='acknowledge_policy'),
+    path('governance/policy-acknowledgements/', views.policy_acknowledgements, name='policy_acknowledgements'),
     path('governance/audits/', views.audits, name='audits'),
     path('governance/audits/add/', views.add_audit, name='add_audit'),
     path('governance/audits/<int:pk>/edit/', views.edit_audit, name='edit_audit'),
