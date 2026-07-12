@@ -1,0 +1,42 @@
+{% extends 'esg/base.html' %}
+{% block title %}Challenge Participations - EcoSphere{% endblock %}
+{% block page_title %}Challenge Participations{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-person-check"></i> Challenge Participations</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Challenge</th><th>Employee</th><th>Progress</th><th>Status</th><th>XP Awarded</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in participations %}
+                    <tr>
+                        <td>{{ p.challenge.title }}</td>
+                        <td>{{ p.employee.get_full_name }}</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar" style="width: {{ p.progress }}%">{{ p.progress }}%</div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-{% if p.status == 'approved' %}success{% elif p.status == 'submitted' %}warning{% elif p.status == 'rejected' %}danger{% else %}info{% endif %}">{{ p.get_status_display }}</span></td>
+                        <td>{{ p.xp_awarded }}</td>
+                        <td>
+                            {% if p.status == 'submitted' %}
+                            <a href="{% url 'esg:approve_challenge_participation' p.pk %}" class="btn btn-sm btn-success"><i class="bi bi-check"></i> Approve</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">No participations found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

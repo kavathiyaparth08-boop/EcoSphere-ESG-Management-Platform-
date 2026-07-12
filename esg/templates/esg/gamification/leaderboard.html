@@ -1,0 +1,82 @@
+{% extends 'esg/base.html' %}
+{% block title %}Leaderboard - EcoSphere{% endblock %}
+{% block page_title %}Leaderboard{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-trophy"></i> Top Employees</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Rank</th><th>Employee</th><th>Department</th><th>Position</th><th>XP</th><th>Points</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in top_employees %}
+                            <tr {% if emp.user == request.user %}class="table-primary"{% endif %}>
+                                <td>
+                                    {% if forloop.counter == 1 %}<span class="rank gold">🥇</span>
+                                    {% elif forloop.counter == 2 %}<span class="rank silver">🥈</span>
+                                    {% elif forloop.counter == 3 %}<span class="rank bronze">🥉</span>
+                                    {% else %}<span class="rank">{{ forloop.counter }}</span>{% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm me-2">
+                                            {% if emp.avatar %}
+                                            <img src="{{ emp.avatar.url }}" alt="">
+                                            {% else %}
+                                            <span>{{ emp.user.first_name|first|default:emp.user.username|first|upper }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <strong>{{ emp.user.get_full_name|default:emp.user.username }}</strong>
+                                    </div>
+                                </td>
+                                <td>{{ emp.department.name|default:"-" }}</td>
+                                <td>{{ emp.position|default:"-" }}</td>
+                                <td><span class="badge bg-warning text-dark">{{ emp.total_xp }} XP</span></td>
+                                <td><span class="badge bg-info">{{ emp.total_points }} pts</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-4">No data available</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-building"></i> Department Rankings</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Rank</th><th>Department</th><th>Score</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in dept_rankings %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ dept.department.name }}</td>
+                                <td><span class="badge bg-success">{{ dept.total_score }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-4">No data available</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

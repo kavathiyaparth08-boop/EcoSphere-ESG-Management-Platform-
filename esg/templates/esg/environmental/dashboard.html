@@ -1,0 +1,143 @@
+{% extends 'esg/base.html' %}
+{% block title %}Environmental - EcoSphere{% endblock %}
+{% block page_title %}Environmental: Emission Tracking & Goals{% endblock %}
+
+{% block content %}
+<!-- Sub Navigation -->
+<div class="sub-nav mb-4">
+    <ul class="nav nav-pills">
+        <li class="nav-item">
+            <a class="nav-link active" href="{% url 'esg:environmental' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'esg:emission_factors' %}"><i class="bi bi-droplet"></i> Emission Factors</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'esg:carbon_transactions' %}"><i class="bi bi-cloud"></i> Carbon Transactions</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'esg:environmental_goals' %}"><i class="bi bi-bullseye"></i> Environmental Goals</a>
+        </li>
+    </ul>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card green">
+            <div class="stat-icon"><i class="bi bi-droplet"></i></div>
+            <div class="stat-info">
+                <h3>{{ emission_factors_count }}</h3>
+                <p>Active Emission Factors</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card blue">
+            <div class="stat-icon"><i class="bi bi-cloud"></i></div>
+            <div class="stat-info">
+                <h3>{{ monthly_emissions }} kg</h3>
+                <p>Monthly CO2 Emissions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card orange">
+            <div class="stat-icon"><i class="bi bi-bullseye"></i></div>
+            <div class="stat-info">
+                <h3>{{ active_goals }}</h3>
+                <p>Active Goals</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Environmental Goals -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-bullseye"></i> Environmental Goals</h5>
+        <a href="{% url 'esg:add_environmental_goal' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus"></i> New Goal
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Target CO2</th>
+                        <th>Current CO2</th>
+                        <th>Progress</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for goal in goals %}
+                    <tr>
+                        <td><strong>{{ goal.name }}</strong></td>
+                        <td>{{ goal.department.name }}</td>
+                        <td>{{ goal.target_co2 }} t</td>
+                        <td>{{ goal.current_co2 }} t</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {% if goal.progress_percentage >= 100 %}bg-success{% elif goal.progress_percentage >= 50 %}bg-info{% else %}bg-warning{% endif %}" 
+                                     role="progressbar" style="width: {{ goal.progress_percentage }}%">
+                                    {{ goal.progress_percentage }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ goal.deadline }}</td>
+                        <td><span class="badge bg-{% if goal.status == 'completed' %}success{% elif goal.status == 'on_track' %}info{% elif goal.status == 'at_risk' %}warning{% else %}primary{% endif %}">{{ goal.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No environmental goals found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Carbon Transactions -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-cloud"></i> Recent Carbon Transactions</h5>
+        <a href="{% url 'esg:carbon_transactions' %}" class="btn btn-outline-primary btn-sm">View All</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Source</th>
+                        <th>Department</th>
+                        <th>Emission Factor</th>
+                        <th>Quantity</th>
+                        <th>Total Emission</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in recent_transactions %}
+                    <tr>
+                        <td><code>{{ tx.transaction_id }}</code></td>
+                        <td><span class="badge bg-secondary">{{ tx.get_source_type_display }}</span></td>
+                        <td>{{ tx.department.name }}</td>
+                        <td>{{ tx.emission_factor.name|default:"Manual" }}</td>
+                        <td>{{ tx.quantity }}</td>
+                        <td><span class="text-danger fw-bold">{{ tx.total_emission }} kg CO2e</span></td>
+                        <td>{{ tx.transaction_date }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No carbon transactions found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

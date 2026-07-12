@@ -1,0 +1,148 @@
+{% extends 'esg/base.html' %}
+{% block title %}Gamification - EcoSphere{% endblock %}
+{% block page_title %}Gamification: Challenges, Badges & Leaderboard{% endblock %}
+
+{% block content %}
+<!-- Sub Navigation -->
+<div class="sub-nav mb-4">
+    <ul class="nav nav-pills">
+        <li class="nav-item"><a class="nav-link active" href="{% url 'esg:gamification' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:challenges' %}"><i class="bi bi-flag"></i> Challenges</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:challenge_participations' %}"><i class="bi bi-person-check"></i> Participations</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:badges' %}"><i class="bi bi-award"></i> Badges</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:rewards' %}"><i class="bi bi-gift"></i> Rewards</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:leaderboard' %}"><i class="bi bi-bar-chart-line"></i> Leaderboard</a></li>
+    </ul>
+</div>
+
+<!-- User Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card orange">
+            <div class="stat-icon"><i class="bi bi-lightning"></i></div>
+            <div class="stat-info">
+                <h3>{{ user_xp }}</h3>
+                <p>Your XP</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card green">
+            <div class="stat-icon"><i class="bi bi-coin"></i></div>
+            <div class="stat-info">
+                <h3>{{ user_points }}</h3>
+                <p>Your Points</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card purple">
+            <div class="stat-icon"><i class="bi bi-award"></i></div>
+            <div class="stat-info">
+                <h3>{{ user_badges }}</h3>
+                <p>Badges Earned</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card blue">
+            <div class="stat-icon"><i class="bi bi-flag"></i></div>
+            <div class="stat-info">
+                <h3>{{ active_challenges }}</h3>
+                <p>Active Challenges</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Active Challenges -->
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-flag"></i> Active Challenges</h5>
+                <a href="{% url 'esg:challenges' %}" class="btn btn-outline-primary btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for challenge in challenges %}
+                    <div class="col-md-6">
+                        <div class="challenge-card">
+                            <div class="challenge-header">
+                                <h6>{{ challenge.title }}</h6>
+                                <span class="badge bg-success">{{ challenge.get_status_display }}</span>
+                            </div>
+                            <div class="challenge-meta">
+                                <span><i class="bi bi-lightning"></i> {{ challenge.xp_reward }} XP</span>
+                                <span><i class="bi bi-bar-chart"></i> {{ challenge.get_difficulty_display }}</span>
+                                <span><i class="bi bi-calendar"></i> {{ challenge.deadline }}</span>
+                            </div>
+                            <a href="{% url 'esg:join_challenge' challenge.pk %}" class="btn btn-warning btn-sm w-100 mt-2">Join Challenge</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p>No active challenges</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Your Badges -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-award"></i> Your Badges</h5>
+            </div>
+            <div class="card-body">
+                <div class="badge-gallery">
+                    {% for badge in badges %}
+                    <div class="badge-item" style="border-color: {{ badge.badge.color }}">
+                        <span class="badge-icon">{{ badge.badge.icon }}</span>
+                        <span class="badge-name">{{ badge.badge.name }}</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-3">
+                        <p>No badges earned yet</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaderboard -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-trophy"></i> Leaderboard</h5>
+        <a href="{% url 'esg:leaderboard' %}" class="btn btn-outline-primary btn-sm">Full Leaderboard</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Rank</th><th>Employee</th><th>Department</th><th>XP</th></tr>
+                </thead>
+                <tbody>
+                    {% for emp in leaderboard %}
+                    <tr {% if emp.user == request.user %}class="table-primary"{% endif %}>
+                        <td>
+                            {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}{{ forloop.counter }}{% endif %}
+                        </td>
+                        <td><strong>{{ emp.user.get_full_name|default:emp.user.username }}</strong></td>
+                        <td>{{ emp.department.name|default:"-" }}</td>
+                        <td><span class="badge bg-warning text-dark">{{ emp.total_xp }} XP</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No data available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

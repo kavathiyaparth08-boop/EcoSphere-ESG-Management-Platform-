@@ -1,0 +1,41 @@
+{% extends 'esg/base.html' %}
+{% block title %}Badges - EcoSphere{% endblock %}
+{% block page_title %}Badge Gallery{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-award"></i> Badge Gallery</h5>
+        <a href="{% url 'esg:add_badge' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> Add Badge</a>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for badge in badges %}
+            <div class="col-md-4 col-lg-3">
+                <div class="badge-card {% if badge.earned %}earned{% else %}locked{% endif %}" style="border-color: {{ badge.color }}">
+                    <div class="badge-icon-large">{{ badge.icon }}</div>
+                    <h6>{{ badge.name }}</h6>
+                    <p class="small text-muted">{{ badge.description|truncatechars:80 }}</p>
+                    <div class="badge-requirements">
+                        <span><i class="bi bi-lightning"></i> {{ badge.points_required }} XP</span>
+                        {% if badge.challenges_required > 0 %}
+                        <span><i class="bi bi-flag"></i> {{ badge.challenges_required }} challenges</span>
+                        {% endif %}
+                    </div>
+                    {% if badge.earned %}
+                    <span class="badge bg-success w-100 mt-2"><i class="bi bi-check"></i> Earned</span>
+                    {% else %}
+                    <span class="badge bg-secondary w-100 mt-2"><i class="bi bi-lock"></i> Locked</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1"></i>
+                <p>No badges available</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

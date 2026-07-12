@@ -1,0 +1,43 @@
+{% extends 'esg/base.html' %}
+{% block title %}Product ESG Profiles - EcoSphere{% endblock %}
+{% block page_title %}Product ESG Profiles{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-box"></i> Product ESG Profiles</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Carbon Footprint</th>
+                        <th>Rating</th>
+                        <th>Recyclable</th>
+                        <th>Organic</th>
+                        <th>Fair Trade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in profiles %}
+                    <tr>
+                        <td><strong>{{ profile.name }}</strong></td>
+                        <td>{{ profile.carbon_footprint }} kg CO2e</td>
+                        <td><span class="badge bg-{% if profile.sustainability_rating == 'excellent' %}success{% elif profile.sustainability_rating == 'good' %}info{% elif profile.sustainability_rating == 'average' %}warning{% else %}danger{% endif %}">{{ profile.get_sustainability_rating_display }}</span></td>
+                        <td>{% if profile.recyclable %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                        <td>{% if profile.organic %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                        <td>{% if profile.fair_trade %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                        <td><span class="badge bg-{% if profile.status == 'active' %}success{% else %}secondary{% endif %}">{{ profile.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No product profiles found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

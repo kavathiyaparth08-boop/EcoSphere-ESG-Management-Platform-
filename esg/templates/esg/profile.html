@@ -1,0 +1,96 @@
+{% extends 'esg/base.html' %}
+{% block title %}Profile - EcoSphere{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card profile-card">
+            <div class="card-body text-center">
+                <div class="profile-avatar mb-3">
+                    {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="" class="rounded-circle" width="120" height="120">
+                    {% else %}
+                    <div class="avatar-placeholder rounded-circle">{{ user.first_name|first|default:user.username|first|upper }}</div>
+                    {% endif %}
+                </div>
+                <h4>{{ user.get_full_name|default:user.username }}</h4>
+                <p class="text-muted">{{ profile.position|default:"Employee" }}</p>
+                <p><span class="badge bg-info">{{ profile.department.name|default:"No Department" }}</span></p>
+                <div class="profile-stats row g-2 mt-3">
+                    <div class="col-4">
+                        <div class="stat-box">
+                            <h5>{{ profile.total_xp }}</h5>
+                            <small>XP</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box">
+                            <h5>{{ profile.total_points }}</h5>
+                            <small>Points</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box">
+                            <h5>{{ badges.count }}</h5>
+                            <small>Badges</small>
+                        </div>
+                    </div>
+                </div>
+                <a href="{% url 'esg:edit_profile' %}" class="btn btn-primary w-100 mt-3"><i class="bi bi-pencil"></i> Edit Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="bi bi-award"></i> Earned Badges</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    {% for badge in badges %}
+                    <div class="col-md-4">
+                        <div class="badge-item-small" style="border-color: {{ badge.badge.color }}">
+                            <span class="badge-icon">{{ badge.badge.icon }}</span>
+                            <span>{{ badge.badge.name }}</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-center text-muted py-3">
+                        <p>No badges earned yet</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-gift"></i> Reward Redemptions</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Reward</th><th>Points Used</th><th>Status</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for redemption in rewards %}
+                            <tr>
+                                <td>{{ redemption.reward.name }}</td>
+                                <td>{{ redemption.points_used }}</td>
+                                <td><span class="badge bg-{% if redemption.status == 'fulfilled' %}success{% elif redemption.status == 'approved' %}info{% elif redemption.status == 'pending' %}warning{% else %}danger{% endif %}">{{ redemption.get_status_display }}</span></td>
+                                <td>{{ redemption.requested_at|date:"Y-m-d" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No redemptions</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

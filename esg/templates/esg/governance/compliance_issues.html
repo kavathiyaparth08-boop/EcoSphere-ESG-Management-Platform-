@@ -1,0 +1,51 @@
+{% extends 'esg/base.html' %}
+{% block title %}Compliance Issues - EcoSphere{% endblock %}
+{% block page_title %}Compliance Issues{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-exclamation-triangle"></i> Compliance Issues</h5>
+        <a href="{% url 'esg:add_compliance_issue' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus"></i> New Issue
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Issue</th>
+                        <th>Severity</th>
+                        <th>Department</th>
+                        <th>Owner</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for issue in issues %}
+                    <tr {% if issue.is_overdue %}class="table-danger"{% endif %}>
+                        <td><strong>{{ issue.title }}</strong></td>
+                        <td><span class="badge bg-{% if issue.severity == 'critical' %}dark{% elif issue.severity == 'high' %}danger{% elif issue.severity == 'medium' %}warning{% else %}info{% endif %}">{{ issue.get_severity_display }}</span></td>
+                        <td>{{ issue.department.name }}</td>
+                        <td>{{ issue.owner.get_full_name }}</td>
+                        <td>{{ issue.due_date }}{% if issue.is_overdue %} <span class="badge bg-dark">Overdue</span>{% endif %}</td>
+                        <td><span class="badge bg-{% if issue.status == 'open' %}danger{% elif issue.status == 'in_progress' %}warning{% elif issue.status == 'resolved' %}success{% else %}secondary{% endif %}">{{ issue.get_status_display }}</span></td>
+                        <td>
+                            <a href="{% url 'esg:edit_compliance_issue' issue.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            {% if issue.status in 'open,in_progress' %}
+                            <a href="{% url 'esg:resolve_compliance_issue' issue.pk %}" class="btn btn-sm btn-success" onclick="return confirm('Mark as resolved?')"><i class="bi bi-check"></i></a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No compliance issues found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

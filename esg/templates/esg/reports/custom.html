@@ -1,0 +1,54 @@
+{% extends 'esg/base.html' %}
+{% block title %}Custom Report - EcoSphere{% endblock %}
+{% block page_title %}Custom Report Builder{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="bi bi-sliders"></i> Custom Report Builder: Filters</h5>
+    </div>
+    <div class="card-body">
+        <form method="get">
+            <div class="row g-3">
+                <div class="col-md-3">{{ form.date_from.label_tag }}{{ form.date_from }}</div>
+                <div class="col-md-3">{{ form.date_to.label_tag }}{{ form.date_to }}</div>
+                <div class="col-md-3">{{ form.department.label_tag }}{{ form.department }}</div>
+                <div class="col-md-3">{{ form.module.label_tag }}{{ form.module }}</div>
+                <div class="col-md-3">{{ form.employee.label_tag }}{{ form.employee }}</div>
+                <div class="col-md-3">{{ form.challenge.label_tag }}{{ form.challenge }}</div>
+                <div class="col-md-3">{{ form.category.label_tag }}{{ form.category }}</div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-play"></i> Run Report</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if results %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-table"></i> Report Results</h5>
+        <div class="btn-group">
+            <a href="#" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-pdf"></i> PDF</a>
+            <a href="#" class="btn btn-outline-success btn-sm"><i class="bi bi-file-excel"></i> Excel</a>
+            <a href="#" class="btn btn-outline-secondary btn-sm"><i class="bi bi-filetype-csv"></i> CSV</a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>#</th><th>Data</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in results %}
+                    <tr><td>{{ forloop.counter }}</td><td>{{ item }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'esg/base.html' %}
+{% block title %}{{ title }} - EcoSphere{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-clipboard-check"></i> {{ title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}</div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">{{ form.department.label_tag }}{{ form.department }}</div>
+                        <div class="col-md-6 mb-3">{{ form.auditor.label_tag }}{{ form.auditor }}</div>
+                    </div>
+                    <div class="mb-3">{{ form.audit_date.label_tag }}{{ form.audit_date }}</div>
+                    <div class="mb-3">{{ form.description.label_tag }}{{ form.description }}</div>
+                    <div class="mb-3">{{ form.status.label_tag }}{{ form.status }}</div>
+                    <div class="mb-3">{{ form.report_file.label_tag }}{{ form.report_file }}</div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check"></i> Save</button>
+                        <a href="{% url 'esg:audits' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

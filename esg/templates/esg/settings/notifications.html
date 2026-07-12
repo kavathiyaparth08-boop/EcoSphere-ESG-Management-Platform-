@@ -1,0 +1,41 @@
+{% extends 'esg/base.html' %}
+{% block title %}Notification Settings - EcoSphere{% endblock %}
+{% block page_title %}Notification Settings{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-bell"></i> Notifications</h5>
+        <a href="{% url 'esg:notifications' %}?mark_all_read=1" class="btn btn-outline-primary btn-sm">Mark All Read</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="notification-list">
+            {% for notification in notifications %}
+            <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+                <div class="notification-icon">
+                    {% if notification.notification_type == 'compliance' %}⚠️
+                    {% elif notification.notification_type == 'csr_approval' %}🌱
+                    {% elif notification.notification_type == 'challenge_approval' %}🏆
+                    {% elif notification.notification_type == 'badge_unlock' %}🎖️
+                    {% elif notification.notification_type == 'policy_reminder' %}📋
+                    {% else %}📢{% endif %}
+                </div>
+                <div class="notification-content">
+                    <h6>{{ notification.title }}</h6>
+                    <p class="mb-0">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                </div>
+                {% if not notification.is_read %}
+                <a href="{% url 'esg:mark_notification_read' notification.pk %}" class="btn btn-sm btn-outline-primary">Mark Read</a>
+                {% endif %}
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-bell-slash fs-1"></i>
+                <p>No notifications</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

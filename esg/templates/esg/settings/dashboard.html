@@ -1,0 +1,51 @@
+{% extends 'esg/base.html' %}
+{% block title %}Settings - EcoSphere{% endblock %}
+{% block page_title %}Settings: Configuration & Administration{% endblock %}
+
+{% block content %}
+<!-- Sub Navigation -->
+<div class="sub-nav mb-4">
+    <ul class="nav nav-pills">
+        <li class="nav-item"><a class="nav-link active" href="{% url 'esg:settings' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:departments' %}"><i class="bi bi-building"></i> Departments</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:categories' %}"><i class="bi bi-tags"></i> Categories</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:esg_configuration' %}"><i class="bi bi-gear"></i> ESG Config</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'esg:notification_settings' %}"><i class="bi bi-bell"></i> Notifications</a></li>
+    </ul>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="settings-card">
+            <div class="settings-icon"><i class="bi bi-building"></i></div>
+            <h5>Departments</h5>
+            <p class="text-muted small">Manage organizational hierarchy</p>
+            <a href="{% url 'esg:departments' %}" class="btn btn-outline-primary btn-sm">Manage</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="settings-card">
+            <div class="settings-icon"><i class="bi bi-tags"></i></div>
+            <h5>Categories</h5>
+            <p class="text-muted small">Manage CSR, Challenge & Emission categories</p>
+            <a href="{% url 'esg:categories' %}" class="btn btn-outline-primary btn-sm">Manage</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="settings-card">
+            <div class="settings-icon"><i class="bi bi-gear"></i></div>
+            <h5>ESG Configuration</h5>
+            <p class="text-muted small">Weights, auto-calculations & rules</p>
+            <a href="{% url 'esg:esg_configuration' %}" class="btn btn-outline-primary btn-sm">Configure</a>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="settings-card">
+            <div class="settings-icon"><i class="bi bi-bell"></i></div>
+            <h5>Notifications</h5>
+            <p class="text-muted small">Email alerts & in-app notifications</p>
+            <a href="{% url 'esg:notification_settings' %}" class="btn btn-outline-primary btn-sm">Configure</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

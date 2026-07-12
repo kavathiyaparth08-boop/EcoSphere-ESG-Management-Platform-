@@ -1,0 +1,39 @@
+{% extends 'esg/base.html' %}
+{% block title %}Departments - EcoSphere{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-building"></i> Departments</h5>
+        <a href="{% url 'esg:add_department' %}" class="btn btn-dark btn-sm"><i class="bi bi-plus"></i> New Department</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Name</th><th>Code</th><th>Head</th><th>Parent Dept</th><th>Employees</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for dept in departments %}
+                    <tr>
+                        <td><strong>{{ dept.name }}</strong></td>
+                        <td><code>{{ dept.code }}</code></td>
+                        <td>{{ dept.head }}</td>
+                        <td>{{ dept.parent_department.name|default:"—" }}</td>
+                        <td>{{ dept.employee_count }}</td>
+                        <td><span class="badge bg-{% if dept.status == 'active' %}success{% else %}secondary{% endif %}">{{ dept.get_status_display }}</span></td>
+                        <td>
+                            <a href="{% url 'esg:edit_department' dept.pk %}" class="btn btn-sm btn-warning"><i class="bi bi-pencil"></i></a>
+                            <a href="{% url 'esg:delete_department' dept.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No departments found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

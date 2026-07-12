@@ -1,0 +1,32 @@
+{% extends 'esg/base.html' %}
+{% block title %}Submit Challenge - EcoSphere{% endblock %}
+{% block page_title %}Submit Challenge: {{ challenge.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-flag"></i> Submit Challenge Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Challenge:</strong> {{ challenge.title }}<br>
+                    <strong>XP Reward:</strong> {{ challenge.xp_reward }}<br>
+                    <strong>Current Progress:</strong> {{ participation.progress }}%
+                </div>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">{{ form.progress.label_tag }}{{ form.progress }}</div>
+                    <div class="mb-3">{{ form.proof_file.label_tag }}{{ form.proof_file }}</div>
+                    <div class="mb-3">{{ form.proof_description.label_tag }}{{ form.proof_description }}</div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check"></i> Submit</button>
+                        <a href="{% url 'esg:challenges' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

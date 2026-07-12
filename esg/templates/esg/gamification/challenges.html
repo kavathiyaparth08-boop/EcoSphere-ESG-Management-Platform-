@@ -1,0 +1,71 @@
+{% extends 'esg/base.html' %}
+{% block title %}Challenges - EcoSphere{% endblock %}
+{% block page_title %}Challenges{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-flag"></i> Challenges</h5>
+        <div>
+            <a href="{% url 'esg:add_challenge' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> New Challenge</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Status Filter -->
+        <div class="mb-3">
+            <div class="btn-group" role="group">
+                <a href="?status=" class="btn btn-outline-secondary btn-sm {% if not status_filter %}active{% endif %}">All</a>
+                <a href="?status=draft" class="btn btn-outline-secondary btn-sm {% if status_filter == 'draft' %}active{% endif %}">Draft</a>
+                <a href="?status=active" class="btn btn-outline-secondary btn-sm {% if status_filter == 'active' %}active{% endif %}">Active</a>
+                <a href="?status=under_review" class="btn btn-outline-secondary btn-sm {% if status_filter == 'under_review' %}active{% endif %}">Under Review</a>
+                <a href="?status=completed" class="btn btn-outline-secondary btn-sm {% if status_filter == 'completed' %}active{% endif %}">Completed</a>
+                <a href="?status=archived" class="btn btn-outline-secondary btn-sm {% if status_filter == 'archived' %}active{% endif %}">Archived</a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            {% for challenge in challenges %}
+            <div class="col-md-6 col-lg-4">
+                <div class="challenge-card">
+                    <div class="challenge-header">
+                        <h6>{{ challenge.title }}</h6>
+                        <span class="badge bg-{% if challenge.status == 'active' %}success{% elif challenge.status == 'completed' %}info{% elif challenge.status == 'under_review' %}warning{% else %}secondary{% endif %}">{{ challenge.get_status_display }}</span>
+                    </div>
+                    <div class="challenge-body">
+                        <p class="text-muted small">{{ challenge.description|truncatechars:100 }}</p>
+                        <div class="challenge-details">
+                            <span><i class="bi bi-lightning"></i> {{ challenge.xp_reward }} XP</span>
+                            <span><i class="bi bi-bar-chart"></i> {{ challenge.get_difficulty_display }}</span>
+                            <span><i class="bi bi-calendar"></i> {{ challenge.deadline }}</span>
+                            <span><i class="bi bi-people"></i> {{ challenge.participant_count }} joined</span>
+                        </div>
+                    </div>
+                    <div class="challenge-actions mt-2">
+                        {% if challenge.user_participation %}
+                            {% if challenge.user_participation.status == 'joined' %}
+                            <a href="{% url 'esg:submit_challenge' challenge.pk %}" class="btn btn-warning btn-sm w-100">Submit Progress</a>
+                            {% elif challenge.user_participation.status == 'submitted' %}
+                            <button class="btn btn-outline-secondary btn-sm w-100" disabled>Under Review</button>
+                            {% elif challenge.user_participation.status == 'approved' %}
+                            <button class="btn btn-success btn-sm w-100" disabled><i class="bi bi-check"></i> Completed</button>
+                            {% endif %}
+                        {% else %}
+                            {% if challenge.status == 'active' %}
+                            <a href="{% url 'esg:join_challenge' challenge.pk %}" class="btn btn-primary btn-sm w-100">Join Challenge</a>
+                            {% else %}
+                            <button class="btn btn-outline-secondary btn-sm w-100" disabled>Not Available</button>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1"></i>
+                <p>No challenges found</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

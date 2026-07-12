@@ -1,0 +1,72 @@
+{% extends 'esg/base.html' %}
+{% block title %}ESG Summary - EcoSphere{% endblock %}
+{% block page_title %}ESG Summary Report{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-globe"></i> ESG Summary Report</h5>
+        <div class="btn-group">
+            <a href="{% url 'esg:export_report' 'esg_summary' 'csv' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="kpi-card env">
+                    <div class="kpi-content">
+                        <h6>Avg Environmental</h6>
+                        <h2>{{ avg_env }} <span class="small">/ 100</span></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card social">
+                    <div class="kpi-content">
+                        <h6>Avg Social</h6>
+                        <h2>{{ avg_social }} <span class="small">/ 100</span></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card gov">
+                    <div class="kpi-content">
+                        <h6>Avg Governance</h6>
+                        <h2>{{ avg_gov }} <span class="small">/ 100</span></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card total">
+                    <div class="kpi-content">
+                        <h6>Overall Score</h6>
+                        <h2>{{ avg_total }} <span class="small">/ 100</span></h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h6>Department Comparison</h6>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr><th>Department</th><th>Environmental</th><th>Social</th><th>Governance</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                    {% for dept in dept_comparison %}
+                    <tr>
+                        <td><strong>{{ dept.name }}</strong></td>
+                        <td><span class="badge bg-success">{{ dept.env }}</span></td>
+                        <td><span class="badge bg-info">{{ dept.social }}</span></td>
+                        <td><span class="badge bg-purple">{{ dept.gov }}</span></td>
+                        <td><span class="badge bg-warning text-dark">{{ dept.total }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">No data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

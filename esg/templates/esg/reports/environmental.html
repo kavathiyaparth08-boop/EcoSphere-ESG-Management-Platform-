@@ -1,0 +1,67 @@
+{% extends 'esg/base.html' %}
+{% block title %}Environmental Report - EcoSphere{% endblock %}
+{% block page_title %}Environmental Report{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5><i class="bi bi-tree"></i> Environmental Report</h5>
+        <div class="btn-group">
+            <a href="{% url 'esg:export_report' 'environmental' 'csv' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card green">
+                    <div class="stat-info">
+                        <h3>{{ total_emissions }} kg</h3>
+                        <p>Total CO2 Emissions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h6>Emissions by Department</h6>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr><th>Department</th><th>Total Emission (kg CO2e)</th></tr>
+                </thead>
+                <tbody>
+                    {% for dept in avg_emission_per_dept %}
+                    <tr>
+                        <td>{{ dept.department__name }}</td>
+                        <td>{{ dept.total }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" class="text-center text-muted">No data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h6 class="mt-4">Carbon Transactions</h6>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr><th>ID</th><th>Source</th><th>Department</th><th>Emission</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                    <tr>
+                        <td>{{ tx.transaction_id }}</td>
+                        <td>{{ tx.get_source_type_display }}</td>
+                        <td>{{ tx.department.name }}</td>
+                        <td>{{ tx.total_emission }} kg</td>
+                        <td>{{ tx.transaction_date }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted">No transactions</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

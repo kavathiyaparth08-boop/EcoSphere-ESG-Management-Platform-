@@ -1,0 +1,35 @@
+{% extends 'esg/base.html' %}
+{% block title %}Log Carbon Transaction - EcoSphere{% endblock %}
+{% block page_title %}Log Carbon Transaction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-cloud"></i> Log Carbon Transaction</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">{{ form.source_type.label_tag }}{{ form.source_type }}</div>
+                        <div class="col-md-6 mb-3">{{ form.department.label_tag }}{{ form.department }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">{{ form.emission_factor.label_tag }}{{ form.emission_factor }}</div>
+                        <div class="col-md-6 mb-3">{{ form.product.label_tag }}{{ form.product }}</div>
+                    </div>
+                    <div class="mb-3">{{ form.quantity.label_tag }}{{ form.quantity }}</div>
+                    <div class="mb-3">{{ form.description.label_tag }}{{ form.description }}</div>
+                    <div class="mb-3">{{ form.transaction_date.label_tag }}{{ form.transaction_date }}</div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check"></i> Save</button>
+                        <a href="{% url 'esg:carbon_transactions' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
